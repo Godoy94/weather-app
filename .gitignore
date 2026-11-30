@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-ssr/
+.angular/
+coverage/
+*.log
+.DS_Store
+*.local
+.vite/

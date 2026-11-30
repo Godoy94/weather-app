@@ -1,0 +1,444 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/outfit-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/outfit-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/outfit-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/fraunces-latin-wght-normal.woff2') format('woff2');
+}
+
+@theme {
+  --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  html {
+    min-height: 100%;
+    background: var(--bg-0, #f4efe6);
+    color: var(--ink, #1c2833);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: transparent;
+  }
+
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+html[data-sky='clear-day'] {
+  --bg-0: #fff3dc;
+  --bg-1: #b7e4f5;
+  --bg-2: #d5f0f8;
+  --glow: rgba(255, 176, 46, 0.85);
+  --glow-2: rgba(255, 255, 255, 0.75);
+  --horizon: rgba(255, 248, 230, 0.9);
+  --ink: #16283a;
+  --muted: #3e5668;
+  --card: rgba(255, 252, 247, 0.74);
+  --line: rgba(255, 255, 255, 0.82);
+  --chip: rgba(255, 255, 255, 0.5);
+  --accent: #b84312;
+  --on-accent: #fff8f4;
+  --shadow: rgba(22, 40, 58, 0.14);
+  color-scheme: light;
+}
+
+html[data-sky='clear-night'] {
+  --bg-0: #090f24;
+  --bg-1: #1a2770;
+  --bg-2: #10182f;
+  --glow: rgba(126, 146, 255, 0.45);
+  --glow-2: rgba(242, 193, 78, 0.2);
+  --horizon: rgba(242, 193, 78, 0.18);
+  --ink: #f6f3ff;
+  --muted: #c9c3e2;
+  --card: rgba(12, 16, 40, 0.62);
+  --line: rgba(255, 255, 255, 0.14);
+  --chip: rgba(255, 255, 255, 0.08);
+  --accent: #f2c14e;
+  --on-accent: #1a1406;
+  --shadow: rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+html[data-sky='partly-day'] {
+  --bg-0: #f6f1e6;
+  --bg-1: #d5e2f1;
+  --bg-2: #e7eef6;
+  --glow: rgba(255, 196, 120, 0.7);
+  --glow-2: rgba(255, 255, 255, 0.7);
+  --horizon: rgba(255, 255, 255, 0.75);
+  --ink: #1b2c3d;
+  --muted: #4d6274;
+  --card: rgba(255, 255, 255, 0.72);
+  --line: rgba(255, 255, 255, 0.86);
+  --chip: rgba(255, 255, 255, 0.52);
+  --accent: #b4531a;
+  --on-accent: #fff8f4;
+  --shadow: rgba(27, 44, 61, 0.12);
+  color-scheme: light;
+}
+
+html[data-sky='partly-night'] {
+  --bg-0: #12182c;
+  --bg-1: #24365f;
+  --bg-2: #171d31;
+  --glow: rgba(186, 206, 255, 0.28);
+  --glow-2: rgba(231, 215, 161, 0.16);
+  --horizon: rgba(231, 215, 161, 0.14);
+  --ink: #f3f6ff;
+  --muted: #c5cde4;
+  --card: rgba(16, 22, 42, 0.64);
+  --line: rgba(255, 255, 255, 0.14);
+  --chip: rgba(255, 255, 255, 0.08);
+  --accent: #e7d7a1;
+  --on-accent: #1b160c;
+  --shadow: rgba(0, 0, 0, 0.32);
+  color-scheme: dark;
+}
+
+html[data-sky='cloudy-day'] {
+  --bg-0: #f7f1e6;
+  --bg-1: #d7e0ea;
+  --bg-2: #e8eef4;
+  --glow: rgba(232, 146, 90, 0.45);
+  --glow-2: rgba(255, 255, 255, 0.85);
+  --horizon: rgba(255, 255, 255, 0.72);
+  --ink: #1c2833;
+  --muted: #526170;
+  --card: rgba(255, 255, 255, 0.76);
+  --line: rgba(255, 255, 255, 0.92);
+  --chip: rgba(255, 255, 255, 0.58);
+  --accent: #9a3d16;
+  --on-accent: #fff8f4;
+  --shadow: rgba(28, 40, 51, 0.12);
+  color-scheme: light;
+}
+
+html[data-sky='cloudy-night'] {
+  --bg-0: #171d27;
+  --bg-1: #2a3646;
+  --bg-2: #141a22;
+  --glow: rgba(159, 211, 230, 0.2);
+  --glow-2: rgba(255, 255, 255, 0.06);
+  --horizon: rgba(159, 211, 230, 0.12);
+  --ink: #eef3f7;
+  --muted: #c5d0da;
+  --card: rgba(18, 24, 32, 0.66);
+  --line: rgba(255, 255, 255, 0.12);
+  --chip: rgba(255, 255, 255, 0.07);
+  --accent: #9fd3e6;
+  --on-accent: #0d1a22;
+  --shadow: rgba(0, 0, 0, 0.32);
+  color-scheme: dark;
+}
+
+html[data-sky='fog-day'] {
+  --bg-0: #eceae4;
+  --bg-1: #d4d2cb;
+  --bg-2: #e4e2db;
+  --glow: rgba(255, 255, 255, 0.7);
+  --glow-2: rgba(255, 255, 255, 0.35);
+  --horizon: rgba(255, 255, 255, 0.55);
+  --ink: #2a2926;
+  --muted: #5e5b55;
+  --card: rgba(255, 255, 255, 0.62);
+  --line: rgba(255, 255, 255, 0.7);
+  --chip: rgba(255, 255, 255, 0.4);
+  --accent: #5c574e;
+  --on-accent: #faf8f4;
+  --shadow: rgba(42, 41, 38, 0.12);
+  color-scheme: light;
+}
+
+html[data-sky='fog-night'] {
+  --bg-0: #26282d;
+  --bg-1: #3a3d44;
+  --bg-2: #1d1f24;
+  --glow: rgba(217, 211, 197, 0.16);
+  --glow-2: rgba(255, 255, 255, 0.05);
+  --horizon: rgba(217, 211, 197, 0.12);
+  --ink: #f4f1ea;
+  --muted: #d2cdc3;
+  --card: rgba(28, 30, 34, 0.66);
+  --line: rgba(255, 255, 255, 0.12);
+  --chip: rgba(255, 255, 255, 0.07);
+  --accent: #e4dccb;
+  --on-accent: #221e18;
+  --shadow: rgba(0, 0, 0, 0.32);
+  color-scheme: dark;
+}
+
+html[data-sky='rain-day'] {
+  --bg-0: #e7f0f6;
+  --bg-1: #c5d7e6;
+  --bg-2: #dceaf3;
+  --glow: rgba(120, 170, 204, 0.45);
+  --glow-2: rgba(255, 255, 255, 0.65);
+  --horizon: rgba(255, 255, 255, 0.55);
+  --ink: #102433;
+  --muted: #3e5a6e;
+  --card: rgba(255, 255, 255, 0.7);
+  --line: rgba(255, 255, 255, 0.82);
+  --chip: rgba(255, 255, 255, 0.48);
+  --accent: #0f5f86;
+  --on-accent: #f3fbff;
+  --shadow: rgba(16, 36, 51, 0.14);
+  color-scheme: light;
+}
+
+html[data-sky='rain-night'] {
+  --bg-0: #0c1824;
+  --bg-1: #16344a;
+  --bg-2: #0c1620;
+  --glow: rgba(126, 200, 227, 0.22);
+  --glow-2: rgba(255, 255, 255, 0.05);
+  --horizon: rgba(126, 200, 227, 0.14);
+  --ink: #e7f3f8;
+  --muted: #c5dbe6;
+  --card: rgba(10, 22, 32, 0.66);
+  --line: rgba(255, 255, 255, 0.12);
+  --chip: rgba(255, 255, 255, 0.07);
+  --accent: #8ed4ef;
+  --on-accent: #06202c;
+  --shadow: rgba(0, 0, 0, 0.34);
+  color-scheme: dark;
+}
+
+html[data-sky='snow-day'] {
+  --bg-0: #f8fbff;
+  --bg-1: #d9e8f6;
+  --bg-2: #eef5fb;
+  --glow: rgba(255, 255, 255, 0.95);
+  --glow-2: rgba(186, 214, 242, 0.7);
+  --horizon: rgba(255, 255, 255, 0.85);
+  --ink: #1a2e42;
+  --muted: #4d6478;
+  --card: rgba(255, 255, 255, 0.74);
+  --line: rgba(255, 255, 255, 0.9);
+  --chip: rgba(255, 255, 255, 0.55);
+  --accent: #1d5c8a;
+  --on-accent: #f5fbff;
+  --shadow: rgba(26, 46, 66, 0.12);
+  color-scheme: light;
+}
+
+html[data-sky='snow-night'] {
+  --bg-0: #121c2e;
+  --bg-1: #24344d;
+  --bg-2: #101826;
+  --glow: rgba(185, 214, 242, 0.22);
+  --glow-2: rgba(255, 255, 255, 0.06);
+  --horizon: rgba(185, 214, 242, 0.16);
+  --ink: #f4f8fc;
+  --muted: #d0deec;
+  --card: rgba(14, 22, 36, 0.66);
+  --line: rgba(255, 255, 255, 0.12);
+  --chip: rgba(255, 255, 255, 0.07);
+  --accent: #d5e7f8;
+  --on-accent: #102033;
+  --shadow: rgba(0, 0, 0, 0.34);
+  color-scheme: dark;
+}
+
+html[data-sky='storm'] {
+  --bg-0: #160f22;
+  --bg-1: #3a2158;
+  --bg-2: #120c18;
+  --glow: rgba(224, 179, 255, 0.28);
+  --glow-2: rgba(255, 214, 120, 0.08);
+  --horizon: rgba(224, 179, 255, 0.12);
+  --ink: #f7f2ff;
+  --muted: #ddd0ef;
+  --card: rgba(22, 14, 34, 0.68);
+  --line: rgba(255, 255, 255, 0.12);
+  --chip: rgba(255, 255, 255, 0.07);
+  --accent: #e4c2ff;
+  --on-accent: #241433;
+  --shadow: rgba(0, 0, 0, 0.38);
+  color-scheme: dark;
+}
+
+html[data-sky] {
+  background:
+    radial-gradient(72rem 32rem at 108% -8%, var(--glow), transparent 58%),
+    radial-gradient(46rem 28rem at -18% 8%, var(--glow-2), transparent 56%),
+    linear-gradient(168deg, var(--bg-0), var(--bg-1) 46%, var(--bg-2));
+}
+
+.atmosphere {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.85) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 22% 42%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 38% 16%, rgba(255, 255, 255, 0.8) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 48% 28%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 12%, rgba(255, 255, 255, 0.75) 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 72% 36%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 84% 20%, rgba(255, 255, 255, 0.85) 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 48%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 30% 62%, rgba(255, 255, 255, 0.45) 50%, transparent 51%),
+    radial-gradient(1px 1px at 8% 70%, rgba(255, 255, 255, 0.4) 50%, transparent 51%);
+}
+
+html[data-sky$='-night'] .stars,
+html[data-sky='storm'] .stars {
+  opacity: 0.9;
+}
+
+.horizon {
+  position: absolute;
+  right: -10%;
+  bottom: -4rem;
+  left: -10%;
+  height: 16rem;
+  background: radial-gradient(ellipse at center, var(--horizon), transparent 68%);
+}
+
+.skip-link {
+  position: absolute;
+  top: -4rem;
+  left: 1rem;
+  z-index: 50;
+  border-radius: 999px;
+  background: var(--card);
+  padding: 0.5rem 1rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.panel {
+  @apply rounded-[1.75rem] border backdrop-blur-xl;
+  border-color: var(--line);
+  background: var(--card);
+  box-shadow: 0 22px 55px var(--shadow);
+}
+
+.chip {
+  border-radius: 999px;
+  background: var(--chip);
+}
+
+.skeleton {
+  @apply rounded-2xl;
+  background: linear-gradient(
+    90deg,
+    var(--chip),
+    color-mix(in srgb, var(--ink) 10%, transparent),
+    var(--chip)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.25s ease-in-out infinite;
+}
+
+.range {
+  @apply relative h-1.5 overflow-hidden rounded-full;
+  background: var(--chip);
+}
+
+.range > span {
+  @apply absolute inset-y-0 rounded-full;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 45%, white));
+}
+
+.filmstrip {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 65%, transparent) transparent;
+}
+
+.search-card:focus-within {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 22px 55px var(--shadow);
+}
+
+.search-card input:focus-visible {
+  outline: none;
+}
+
+.link {
+  @apply font-medium underline decoration-[var(--accent)] underline-offset-4;
+}
+
+.is-active {
+  background: var(--chip);
+}
+
+.is-selected {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}

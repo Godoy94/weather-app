@@ -1,0 +1,53 @@
+<form class="search-card panel relative p-2" role="search" (focusout)="onFocusOut($event)" (submit)="$event.preventDefault()">
+  <label class="sr-only" for="city-search">Buscar cidade</label>
+  <input
+    id="city-search"
+    class="w-full bg-transparent px-4 py-3 text-lg outline-none placeholder:text-[var(--muted)]"
+    type="search"
+    role="combobox"
+    autocomplete="off"
+    autocapitalize="off"
+    spellcheck="false"
+    placeholder="Buscar cidade"
+    [value]="query()"
+    [attr.aria-expanded]="showPanel()"
+    aria-controls="city-results"
+    aria-autocomplete="list"
+    [attr.aria-activedescendant]="activeDescendant()"
+    (input)="onInput($event)"
+    (focus)="onFocus()"
+    (keydown)="onKeydown($event)"
+  />
+
+  @if (showPanel()) {
+    <div
+      id="city-results"
+      class="absolute top-[calc(100%+0.4rem)] right-0 left-0 z-20 overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--card)] shadow-[0_22px_55px_var(--shadow)] backdrop-blur-xl"
+    >
+      @if (phase() === 'loading') {
+        <p class="px-4 py-3 text-sm text-[var(--muted)]" role="status">Buscando…</p>
+      } @else if (phase() === 'error') {
+        <p class="px-4 py-3 text-sm" role="alert">Não foi possível buscar cidades agora.</p>
+      } @else if (suggestions().length === 0) {
+        <p class="px-4 py-3 text-sm text-[var(--muted)]">Nenhuma cidade encontrada.</p>
+      } @else {
+        <ul class="max-h-72 overflow-auto py-1" role="listbox" aria-label="Cidades">
+          @for (city of suggestions(); track city.id; let index = $index) {
+            <li [id]="optionId(city)" role="option" [attr.aria-selected]="index === active()">
+              <button
+                type="button"
+                class="w-full px-4 py-2.5 text-left hover:bg-[var(--chip)]"
+                [class.is-active]="index === active()"
+                (mousedown)="$event.preventDefault(); choose(city)"
+                (mouseenter)="active.set(index)"
+              >
+                <span class="block font-medium">{{ city.name }}</span>
+                <span class="block text-sm text-[var(--muted)]">{{ cityMeta(city) }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</form>
