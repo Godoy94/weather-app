@@ -1,0 +1,256 @@
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+<div class="atmosphere" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="horizon"></div>
+</div>
+
+<div class="relative z-10 mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 py-5 sm:px-6 lg:px-8">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <span class="grid h-11 w-11 place-items-center rounded-2xl bg-[var(--ink)] text-[var(--bg-0)]" aria-hidden="true">
+        <svg viewBox="0 0 32 32" class="h-7 w-7">
+          <circle cx="16" cy="14" r="5" fill="currentColor" />
+          <path d="M5 21h22" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </span>
+      <div>
+        <p class="font-display text-2xl leading-none">Horizonte</p>
+        <p class="text-sm text-[var(--muted)]">previsão aberta</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="chip flex p-1" role="group" aria-label="Unidade de temperatura">
+        <button
+          type="button"
+          class="rounded-full px-3 py-1.5 text-sm font-medium"
+          [class.is-selected]="unit() === 'celsius'"
+          [attr.aria-pressed]="unit() === 'celsius'"
+          (click)="store.setUnit('celsius')"
+        >
+          °C
+        </button>
+        <button
+          type="button"
+          class="rounded-full px-3 py-1.5 text-sm font-medium"
+          [class.is-selected]="unit() === 'fahrenheit'"
+          [attr.aria-pressed]="unit() === 'fahrenheit'"
+          (click)="store.setUnit('fahrenheit')"
+        >
+          °F
+        </button>
+      </div>
+      <button
+        type="button"
+        class="chip inline-flex items-center gap-2 px-3 py-2 text-sm font-medium disabled:opacity-60"
+        [disabled]="store.locating()"
+        (click)="store.useMyLocation()"
+      >
+        <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8" />
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+        <span class="hidden sm:inline">{{ store.locating() ? 'Localizando…' : 'Usar minha localização' }}</span>
+        <span class="sm:hidden">{{ store.locating() ? '…' : 'Localização' }}</span>
+      </button>
+    </div>
+  </header>
+
+  @if (store.notice(); as notice) {
+    <p class="panel mt-4 px-4 py-3 text-sm" role="status">{{ notice }}</p>
+  }
+
+  <div class="mt-6 grid min-w-0 flex-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
+    <main id="conteudo" class="grid min-w-0 grid-cols-1 gap-5">
+      <app-search-field
+        [query]="store.query()"
+        [phase]="store.searchPhase()"
+        [suggestions]="store.suggestions()"
+        (queryChange)="store.setQuery($event)"
+        (citySelected)="store.selectCity($event)"
+      />
+
+      @if (showError()) {
+        <section class="panel px-6 py-10 text-center" role="alert">
+          <h1 class="font-display text-3xl">Não foi possível carregar a previsão</h1>
+          <p class="mx-auto mt-3 max-w-md text-[var(--muted)]">
+            Verifique a conexão e tente de novo. A busca de cidades continua disponível.
+          </p>
+          <button
+            type="button"
+            class="mt-6 rounded-full bg-[var(--accent)] px-5 py-2.5 font-medium text-[var(--on-accent)]"
+            (click)="store.retry()"
+          >
+            Tentar novamente
+          </button>
+        </section>
+      } @else if (showLoading()) {
+        <section class="panel p-6 sm:p-8" aria-busy="true" aria-live="polite">
+          <p class="text-sm text-[var(--muted)]">Carregando previsão</p>
+          <h1 class="font-display mt-2 text-4xl">{{ city().name }}</h1>
+          <div class="skeleton mt-6 h-24 w-48"></div>
+          <div class="mt-6 grid grid-cols-3 gap-3">
+            <div class="skeleton h-16"></div>
+            <div class="skeleton h-16"></div>
+            <div class="skeleton h-16"></div>
+          </div>
+        </section>
+        <div class="panel p-5"><div class="skeleton h-28"></div></div>
+        <div class="panel p-5"><div class="skeleton h-56"></div></div>
+      } @else if (forecast(); as data) {
+        <section class="panel p-6 sm:p-8" aria-live="polite">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs font-medium tracking-[0.18em] text-[var(--muted)] uppercase">Agora</p>
+              <h1 class="font-display mt-2 text-4xl leading-none sm:text-5xl">{{ city().name }}</h1>
+              <p class="mt-2 text-[var(--muted)]">{{ cityMeta(city()) }}</p>
+              <p class="mt-1 text-sm text-[var(--muted)]">{{ longDate(data.current.time) }}</p>
+            </div>
+            <button
+              type="button"
+              class="chip grid h-11 w-11 shrink-0 place-items-center"
+              [attr.aria-pressed]="store.favoriteActive()"
+              [attr.aria-label]="favoriteLabel(city().name, store.favoriteActive())"
+              (click)="store.toggleFavorite()"
+            >
+              <app-star-icon [filled]="store.favoriteActive()" />
+            </button>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-end justify-between gap-6">
+            <p class="font-display text-[5.25rem] leading-none tracking-tight tabular-nums sm:text-8xl" data-testid="current-temp">
+              {{ formatTemp(data.current.temperature, unit()) }}
+            </p>
+            <div class="flex items-center gap-3 pb-2">
+              <app-weather-icon [code]="data.current.weatherCode" [day]="data.current.isDay" iconClass="h-16 w-16 text-[var(--accent)]" />
+              <p class="max-w-44 text-lg leading-tight">{{ conditionLabel(data.current.weatherCode) }}</p>
+            </div>
+          </div>
+
+          <dl class="mt-8 grid grid-cols-3 gap-3">
+            <div class="chip px-3 py-3">
+              <dt class="text-xs tracking-wide text-[var(--muted)] uppercase">Sensação</dt>
+              <dd class="mt-1 text-lg font-medium tabular-nums">{{ formatTemp(data.current.apparentTemperature, unit()) }}</dd>
+            </div>
+            <div class="chip px-3 py-3">
+              <dt class="text-xs tracking-wide text-[var(--muted)] uppercase">Umidade</dt>
+              <dd class="mt-1 text-lg font-medium tabular-nums">{{ formatPercent(data.current.humidity) }}</dd>
+            </div>
+            <div class="chip px-3 py-3">
+              <dt class="text-xs tracking-wide text-[var(--muted)] uppercase">Vento</dt>
+              <dd class="mt-1 text-lg font-medium tabular-nums">{{ formatWind(data.current.windSpeed) }}</dd>
+            </div>
+          </dl>
+
+          @if (data.daily[0]; as today) {
+            @if (today.sunrise && today.sunset) {
+              <p class="mt-4 text-sm text-[var(--muted)]">
+                Nascer {{ clockLabel(today.sunrise) }} · Pôr do sol {{ clockLabel(today.sunset) }}
+              </p>
+            }
+          }
+        </section>
+
+        <section class="panel p-5 sm:p-6" aria-labelledby="hourly-title">
+          <div class="mb-4 flex items-baseline justify-between gap-3">
+            <h2 id="hourly-title" class="font-display text-2xl">Próximas 24 horas</h2>
+            @if (store.forecastResource.isLoading()) {
+              <p class="text-sm text-[var(--muted)]">Atualizando…</p>
+            }
+          </div>
+          <div class="filmstrip flex min-w-0 gap-2 overflow-x-auto pb-1 snap-x">
+            @for (hour of hours(); track hour.time) {
+              <article class="chip w-[4.7rem] shrink-0 snap-start px-2 py-3 text-center" [attr.aria-label]="hourAria(hour)">
+                <p class="text-sm text-[var(--muted)]">{{ clockLabel(hour.time) }}</p>
+                <app-weather-icon class="mt-2" [code]="hour.weatherCode" [day]="hour.isDay" iconClass="mx-auto h-8 w-8" />
+                <p class="mt-2 font-medium tabular-nums">{{ formatTemp(hour.temperature, unit()) }}</p>
+                <p class="text-xs text-[var(--muted)]">{{ formatPercent(hour.precipitationProbability) }}</p>
+              </article>
+            }
+          </div>
+        </section>
+
+        <section class="panel p-5 sm:p-6" aria-labelledby="daily-title">
+          <h2 id="daily-title" class="font-display text-2xl">Próximos 7 dias</h2>
+          <ol class="mt-4 grid gap-2">
+            @for (day of data.daily; track day.date) {
+              <li class="grid grid-cols-[4.4rem_2rem_2.5rem_minmax(0,1fr)_2.5rem_2.5rem] items-center gap-2 sm:gap-3">
+                <span class="font-medium">{{ dayLabel(day.date, todayKey(data.current.time)) }}</span>
+                <app-weather-icon [code]="day.weatherCode" [day]="true" iconClass="h-7 w-7" />
+                <span class="text-sm text-[var(--muted)] tabular-nums">{{ formatPercent(day.precipitationProbability) }}</span>
+                <span class="range" aria-hidden="true">
+                  <span [style.left.%]="rangeFor(day, data.daily).left" [style.width.%]="rangeFor(day, data.daily).width"></span>
+                </span>
+                <span class="text-right text-sm text-[var(--muted)] tabular-nums">{{ formatTemp(day.tempMin, unit()) }}</span>
+                <span class="text-right font-medium tabular-nums">{{ formatTemp(day.tempMax, unit()) }}</span>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </main>
+
+    <aside class="grid content-start gap-5" aria-label="Cidades salvas">
+      <section class="panel p-5">
+        <h2 class="font-display text-2xl">Favoritos</h2>
+        @if (store.saved().favorites.length === 0) {
+          <p class="mt-3 text-sm text-[var(--muted)]">Toque na estrela para fixar uma cidade.</p>
+        } @else {
+          <ul class="mt-3 grid gap-1">
+            @for (item of store.saved().favorites; track item.id) {
+              <li class="flex items-center gap-1">
+                <button type="button" class="min-w-0 flex-1 rounded-2xl px-3 py-2 text-left hover:bg-[var(--chip)]" (click)="store.selectCity(item)">
+                  <span class="block truncate font-medium">{{ item.name }}</span>
+                  <span class="block truncate text-xs text-[var(--muted)]">{{ cityMeta(item) }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="grid h-9 w-9 place-items-center rounded-full"
+                  [attr.aria-label]="favoriteLabel(item.name, true)"
+                  aria-pressed="true"
+                  (click)="store.toggleFavorite(item)"
+                >
+                  <app-star-icon [filled]="true" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="panel p-5">
+        <h2 class="font-display text-2xl">Recentes</h2>
+        @if (store.saved().recents.length === 0) {
+          <p class="mt-3 text-sm text-[var(--muted)]">Suas buscas aparecem aqui.</p>
+        } @else {
+          <ul class="mt-3 grid gap-1">
+            @for (item of store.saved().recents; track item.id) {
+              <li class="flex items-center gap-1">
+                <button type="button" class="min-w-0 flex-1 rounded-2xl px-3 py-2 text-left hover:bg-[var(--chip)]" (click)="store.selectCity(item)">
+                  <span class="block truncate font-medium">{{ item.name }}</span>
+                  <span class="block truncate text-xs text-[var(--muted)]">{{ cityMeta(item) }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="grid h-9 w-9 place-items-center rounded-full"
+                  [attr.aria-label]="favoriteLabel(item.name, false)"
+                  aria-pressed="false"
+                  (click)="store.toggleFavorite(item)"
+                >
+                  <app-star-icon [filled]="false" />
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </aside>
+  </div>
+
+  <footer class="mt-8 pb-2 text-sm text-[var(--muted)]">
+    Dados por
+    <a class="link" href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+    · Feito por
+    <a class="link" href="https://www.linkedin.com/in/gustavogodoy1994/" target="_blank" rel="noreferrer">Gustavo Godoy</a>
+  </footer>
+</div>
