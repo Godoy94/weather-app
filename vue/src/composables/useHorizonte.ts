@@ -127,11 +127,14 @@ export function useHorizonte() {
     forecastStatus.value = 'loading';
     try {
       const response = await fetch(buildUrl(FORECAST_URL, forecastParams(city.value)), { signal: controller.signal });
+      if (controller.signal.aborted) return;
       if (!response.ok) throw new Error('forecast');
-      forecast.value = parseForecast(await response.json());
+      const data = parseForecast(await response.json());
+      if (controller.signal.aborted) return;
+      forecast.value = data;
       forecastStatus.value = 'ready';
     } catch (error: unknown) {
-      if (isAbort(error)) return;
+      if (isAbort(error) || controller.signal.aborted) return;
       forecast.value = null;
       forecastStatus.value = 'error';
     }
@@ -150,11 +153,14 @@ export function useHorizonte() {
     searchStatus.value = 'loading';
     try {
       const response = await fetch(buildUrl(GEOCODING_URL, searchParams(name)), { signal: controller.signal });
+      if (controller.signal.aborted) return;
       if (!response.ok) throw new Error('search');
-      suggestions.value = parseCities(await response.json());
+      const found = parseCities(await response.json());
+      if (controller.signal.aborted) return;
+      suggestions.value = found;
       searchStatus.value = 'ready';
     } catch (error: unknown) {
-      if (isAbort(error)) return;
+      if (isAbort(error) || controller.signal.aborted) return;
       suggestions.value = EMPTY_CITIES;
       searchStatus.value = 'error';
     }

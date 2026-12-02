@@ -57,16 +57,15 @@ export function rememberCity(cities: SavedCity[], city: City, now = Date.now()):
 
 export function toggleFavorite(cities: SavedCity[], city: City, now = Date.now()): SavedCity[] {
   const existing = cities.find((item) => item.id === city.id);
-  if (!existing) {
-    return rememberCity(cities, city, now).map((item) =>
-      item.id === city.id ? { ...item, favorite: true } : item,
-    );
+  if (existing?.favorite) {
+    return capCities(cities.map((item) => (item.id === city.id ? { ...item, favorite: false } : item)));
   }
-  return capCities(
-    cities.map((item) =>
-      item.id === city.id ? { ...item, favorite: !item.favorite, visitedAt: item.visitedAt } : item,
-    ),
-  );
+  const next: SavedCity = {
+    ...city,
+    favorite: true,
+    visitedAt: existing?.visitedAt ?? now,
+  };
+  return capCities([next, ...cities.filter((item) => item.id !== city.id)]);
 }
 
 export function splitSaved(cities: SavedCity[]): { favorites: SavedCity[]; recents: SavedCity[] } {

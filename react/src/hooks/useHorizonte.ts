@@ -51,15 +51,17 @@ export function useHorizonte() {
     setForecastStatus('loading');
     fetch(buildUrl(FORECAST_URL, forecastParams(city)), { signal: controller.signal })
       .then(async (response) => {
+        if (controller.signal.aborted) return null;
         if (!response.ok) throw new Error('forecast');
         return parseForecast(await response.json());
       })
       .then((data) => {
+        if (data === null || controller.signal.aborted) return;
         setForecast(data);
         setForecastStatus('ready');
       })
       .catch((error: unknown) => {
-        if (isAbort(error)) return;
+        if (controller.signal.aborted || isAbort(error)) return;
         setForecast(null);
         setForecastStatus('error');
       });
@@ -77,15 +79,17 @@ export function useHorizonte() {
     setSearchStatus('loading');
     fetch(buildUrl(GEOCODING_URL, searchParams(name)), { signal: controller.signal })
       .then(async (response) => {
+        if (controller.signal.aborted) return null;
         if (!response.ok) throw new Error('search');
         return parseCities(await response.json());
       })
       .then((found) => {
+        if (found === null || controller.signal.aborted) return;
         setSuggestions(found);
         setSearchStatus('ready');
       })
       .catch((error: unknown) => {
-        if (isAbort(error)) return;
+        if (controller.signal.aborted || isAbort(error)) return;
         setSuggestions(EMPTY_CITIES);
         setSearchStatus('error');
       });
