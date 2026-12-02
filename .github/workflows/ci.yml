@@ -1,0 +1,49 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: testes-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    name: ${{ matrix.nome }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: Angular
+            dir: angular
+            lint: false
+          - nome: React
+            dir: react
+            lint: true
+          - nome: Vue
+            dir: vue
+            lint: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+      - run: npm ci
+      - name: Lint
+        if: matrix.lint
+        run: npm run lint
+      - name: Build
+        run: npm run build
+      - name: Testes
+        run: npm test
