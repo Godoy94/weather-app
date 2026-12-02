@@ -81,6 +81,16 @@ npm run build
 
 Na primeira visita, sem cidade salva, a previsão começa em São Paulo.
 
+## Testes
+
+Cada pasta tem `npm test`. O comando roda a suíte inteira uma vez e sai; não fica observando arquivo.
+
+No Angular o Vitest sobe pelo `ng test`. No React e no Vue é o Vitest com a Testing Library. Antes de publicar, o React ainda aceita `npm run lint`. Os três aceitam `npm run build`.
+
+A regra — código do tempo, temperatura, horas, leitura do JSON, favoritos e geolocalização — é testada direto, como função. A tela cobre a busca (teclado, texto curto, lista vazia e falha da rede), o carregamento, a previsão, a troca de °C e °F, os favoritos, as recentes e a localização do navegador. As chamadas à Open-Meteo são simuladas, inclusive uma resposta que chega atrasada.
+
+O GitHub Actions, em `.github/workflows/ci.yml`, instala as dependências, faz o build e roda os testes das três versões. No React o lint entra no mesmo job.
+
 ## Publicar na Vercel
 
 Cada pasta pode ser um projeto separado. Em **Root Directory**, escolha `angular`, `react` ou `vue`. Os três têm `vercel.json` com rewrite de SPA para `index.html` e `"engines": { "node": "22.x" }` no `package.json`. O build do Angular publica `dist/angular/browser`. React e Vue publicam `dist`.

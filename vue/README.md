@@ -11,4 +11,6 @@ npm test
 npm run build
 ```
 
+O `npm test` roda a suíte uma vez: regra de negócio e os fluxos da tela, com a rede simulada. O que ela cobre está no [README da raiz](../README.md).
+
 Node.js 22. Na Vercel, use esta pasta como Root Directory.
